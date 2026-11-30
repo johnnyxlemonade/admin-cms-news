@@ -22,6 +22,54 @@ use Lemonade\Cms\News\Tests\Integration\Support\NewsIntegrationTestCase;
  */
 final class NewsLifecycleIntegrationTest extends NewsIntegrationTestCase
 {
+    public function testKeywordsPersistClearAndRemainNoOpWhenUnchanged(): void
+    {
+        $environment = $this->getEnvironment();
+        $database = $environment->getDatabase();
+        $articleId = $this->createDraftAsAuthenticatedUser();
+        $keywords = 'archiv, badatelna, litomerice';
+        $payload = ['locale' => 'cs', 'title' => 'SEO article', 'keywords' => $keywords];
+
+        $saved = $environment->getTransport()->dispatch(
+            'news',
+            $articleId,
+            ['action' => 'save', 'payload' => $payload],
+        );
+
+        self::assertTrue($saved->successful());
+        self::assertSame(
+            $keywords,
+            ($database->table('cms_news_article_translation')
+                ->where('article_id', $articleId)
+                ->where('locale', 'cs')
+                ->first() ?? [])['keywords'] ?? null,
+        );
+
+        $afterSave = $environment->contentSnapshot();
+        $noOp = $environment->getTransport()->dispatch(
+            'news',
+            $articleId,
+            ['action' => 'save', 'payload' => $payload],
+        );
+
+        self::assertTrue($noOp->successful());
+        self::assertSame($afterSave, $environment->contentSnapshot());
+
+        $cleared = $environment->getTransport()->dispatch(
+            'news',
+            $articleId,
+            ['action' => 'save', 'payload' => array_replace($payload, ['keywords' => ''])],
+        );
+
+        self::assertTrue($cleared->successful());
+        self::assertNull(
+            ($database->table('cms_news_article_translation')
+                ->where('article_id', $articleId)
+                ->where('locale', 'cs')
+                ->first() ?? [])['keywords'] ?? null,
+        );
+    }
+
     public function testEmptyDraftAndRepeatedSaveRemainWithoutRouteOrDuplicateAudit(): void
     {
         $environment = $this->getEnvironment();

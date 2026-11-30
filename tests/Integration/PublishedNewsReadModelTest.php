@@ -62,6 +62,7 @@ final class PublishedNewsReadModelTest extends TestCase
             content: '<p>Body</p>',
             pageTitle: 'SEO title',
             metaDescription: 'SEO description',
+            keywords: 'archive, research, litomerice',
         );
         $this->addTranslation(1, 'en', CmsPublicationState::Published, 'English', '2020-02-01 00:00:00');
         $this->addRoute(1, 'cs', 'first');
@@ -89,7 +90,7 @@ final class PublishedNewsReadModelTest extends TestCase
         self::assertSame('<p>Body</p>', $article->getContent());
         self::assertSame('SEO title', $article->getPageTitle());
         self::assertSame('SEO description', $article->getMetaDescription());
-        self::assertNull($article->getKeywords());
+        self::assertSame('archive, research, litomerice', $article->getKeywords());
         self::assertSame('2020-02-01 00:00:00', $article->getPublishedAt()->format('Y-m-d H:i:s'));
         self::assertSame('2025-01-03 00:00:00', $article->getUpdatedAt()->format('Y-m-d H:i:s'));
         self::assertSame('Author 1', $article->getAuthorName());
@@ -462,9 +463,10 @@ final class PublishedNewsReadModelTest extends TestCase
         ?string $content = null,
         ?string $pageTitle = null,
         ?string $metaDescription = null,
+        ?string $keywords = null,
     ): void {
         $this->getEnvironment()->getDatabase()->statement(
-            'INSERT INTO cms_news_article_translation (article_id,locale,publication_state,title,summary,content,page_title,meta_description,published_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO cms_news_article_translation (article_id,locale,publication_state,title,summary,content,page_title,meta_description,keywords,published_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
             [
                 $articleId,
                 $locale,
@@ -474,6 +476,7 @@ final class PublishedNewsReadModelTest extends TestCase
                 $content,
                 $pageTitle,
                 $metaDescription,
+                $keywords,
                 $publishedAt,
                 '2025-01-01 00:00:00',
                 '2025-01-03 00:00:00',

@@ -142,7 +142,7 @@ final readonly class PublishedNewsHydrator
         $seo = new PublishedSeo(
             pageTitle: $row->getPageTitle(),
             metaDescription: $row->getMetaDescription(),
-            keywords: null,
+            keywords: $row->getKeywords(),
         );
         $publication = new PublishedPublication(
             publishedAt: $row->getPublishedAt(),

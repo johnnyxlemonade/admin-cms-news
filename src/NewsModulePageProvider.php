@@ -251,6 +251,7 @@ final readonly class NewsModulePageProvider implements ModuleIndexPageProviderIn
                 'content' => (string) ($translation['content'] ?? ''),
                 'page_title' => (string) ($translation['page_title'] ?? ''),
                 'meta_description' => (string) ($translation['meta_description'] ?? ''),
+                'keywords' => (string) ($translation['keywords'] ?? ''),
                 'url_segment' => $canonicalPath === '' ? '' : basename($canonicalPath),
                 ...CmsDisplaySettings::values($article),
                 'publication_state' => CmsPublicationState::from(

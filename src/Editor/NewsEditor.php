@@ -83,6 +83,7 @@ final readonly class NewsEditor implements
                 new EditorFieldDefinition(name: 'content', type: 'text', readOnly: false, permission: null),
                 new EditorFieldDefinition(name: 'page_title', type: 'text', readOnly: false, permission: null),
                 new EditorFieldDefinition(name: 'meta_description', type: 'text', readOnly: false, permission: null),
+                new EditorFieldDefinition(name: 'keywords', type: 'text', readOnly: false, permission: null),
                 new EditorFieldDefinition(name: 'tags', type: 'text', readOnly: false, permission: null),
             ],
         );

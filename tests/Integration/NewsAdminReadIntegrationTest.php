@@ -71,6 +71,7 @@ final class NewsAdminReadIntegrationTest extends NewsIntegrationTestCase
             'summary' => 'Summary Alpha',
             'content' => '<p>Content Alpha</p>',
             'meta_description' => 'Description Alpha',
+            'keywords' => 'archive, research, litomerice',
             'tags' => ['Zulu', 'Alpha'],
             'publication_state' => '2',
             'published_at' => '2028-01-02T10:30',
@@ -121,6 +122,7 @@ final class NewsAdminReadIntegrationTest extends NewsIntegrationTestCase
         self::assertSame('Summary Alpha', $translations['cs']['summary']);
         self::assertSame('<p>Content Alpha</p>', $translations['cs']['content']);
         self::assertSame('Description Alpha', $translations['cs']['meta_description']);
+        self::assertSame('archive, research, litomerice', $translations['cs']['keywords']);
         self::assertSame('read-fixture-canonical', $translations['cs']['canonical_path']);
         self::assertNull($translations['de']['canonical_path']);
         self::assertSame(2, (int) ($reader->publication($articleId, 'cs')['publication_state'] ?? -1));

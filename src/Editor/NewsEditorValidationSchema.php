@@ -53,6 +53,8 @@ final readonly class NewsEditorValidationSchema
                 ->maxLength(180, $this->translator->get('news.validation.page_title_max_length'))
             ->field('meta_description', $this->translator->get('admin.seo.meta_description'))
                 ->maxLength(255, $this->translator->get('news.validation.meta_description_max_length'))
+            ->field('keywords', $this->translator->get('admin.seo.keywords'))
+                ->maxLength(180, $this->translator->get('news.validation.keywords_max_length'))
             ->field('publication_state', $this->translator->get('news.fields.publication_state'))
                 ->inList(array_keys(CmsPublicationState::editorOptionLabelKeys()), $this->translator->get('news.validation.publication_invalid'))
             ->field('published_at', $this->translator->get('news.fields.published_at'))

@@ -69,8 +69,12 @@ final class NewsValidationIntegrationTest extends NewsIntegrationTestCase
             ['summary', 'content'],
         ];
         yield 'SEO field lengths' => [
-            ['page_title' => str_repeat('x', 181), 'meta_description' => str_repeat('x', 256)],
-            ['page_title', 'meta_description'],
+            [
+                'page_title' => str_repeat('x', 181),
+                'meta_description' => str_repeat('x', 256),
+                'keywords' => str_repeat('x', 181),
+            ],
+            ['page_title', 'meta_description', 'keywords'],
         ];
     }
 

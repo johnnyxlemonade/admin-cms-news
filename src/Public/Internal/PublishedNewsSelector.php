@@ -224,7 +224,7 @@ final readonly class PublishedNewsSelector
                 'article.show_author', 'article.sharing_enabled', 'article.show_published_at',
                 'article.show_thumbnail', 'article.show_reading_time', 'article.show_tags',
                 'translation.locale', 'translation.title', 'translation.summary', 'translation.content',
-                'translation.page_title', 'translation.meta_description',
+                'translation.page_title', 'translation.meta_description', 'translation.keywords',
                 'translation.published_at', 'translation.updated_at',
             ])
             ->selectRaw('translation.id AS translation_id, route.path AS canonical_path');

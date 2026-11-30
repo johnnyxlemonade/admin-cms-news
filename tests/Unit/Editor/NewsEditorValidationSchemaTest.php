@@ -46,6 +46,7 @@ final class NewsEditorValidationSchemaTest extends TestCase
             'author_name',
             'page_title',
             'meta_description',
+            'keywords',
             'publication_state',
             'published_at',
             'summary',

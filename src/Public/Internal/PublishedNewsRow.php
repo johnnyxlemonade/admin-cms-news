@@ -32,6 +32,7 @@ final readonly class PublishedNewsRow
         private ?string $content,
         private ?string $pageTitle,
         private ?string $metaDescription,
+        private ?string $keywords,
         private DateTimeImmutable $publishedAt,
         private DateTimeImmutable $updatedAt,
         private string $canonicalPath,
@@ -83,6 +84,11 @@ final readonly class PublishedNewsRow
     public function getMetaDescription(): ?string
     {
         return $this->metaDescription;
+    }
+
+    public function getKeywords(): ?string
+    {
+        return $this->keywords;
     }
 
     public function getPublishedAt(): DateTimeImmutable
@@ -156,6 +162,7 @@ final readonly class PublishedNewsRow
             content: $row['content'] === null ? null : (string) $row['content'],
             pageTitle: $row['page_title'] === null ? null : (string) $row['page_title'],
             metaDescription: $row['meta_description'] === null ? null : (string) $row['meta_description'],
+            keywords: $row['keywords'] === null ? null : (string) $row['keywords'],
             publishedAt: new DateTimeImmutable((string) $row['published_at']),
             updatedAt: new DateTimeImmutable((string) $row['updated_at']),
             canonicalPath: (string) $row['canonical_path'],

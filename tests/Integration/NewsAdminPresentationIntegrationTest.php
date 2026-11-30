@@ -33,6 +33,7 @@ final class NewsAdminPresentationIntegrationTest extends NewsIntegrationTestCase
         $lifecycle->save(7, $articleId, CmsContentInput::fromEditor([
             'locale' => 'cs',
             'title' => 'Presentation fixture',
+            'keywords' => 'archiv, badatelna, litomerice',
             'tags' => ['Visible tag'],
         ]), NewsData::fromEditor(['author_name' => 'Visible author']));
         $lifecycle->changeUrlSegment(7, $articleId, 'cs', 'presentation-canonical');
@@ -69,6 +70,7 @@ final class NewsAdminPresentationIntegrationTest extends NewsIntegrationTestCase
         $czechContext = $czechPage->data()['adminEditorContext'];
         self::assertInstanceOf(AdminEditorRenderContext::class, $czechContext);
         self::assertSame('Presentation fixture', $czechContext->values()['title']);
+        self::assertSame('archiv, badatelna, litomerice', $czechContext->values()['keywords']);
         self::assertSame('presentation-canonical', $czechContext->values()['url_segment']);
         self::assertSame(['Visible tag'], $czechContext->values()['tags']);
         self::assertSame('Test User', $czechContext->values()['created_by_name']);

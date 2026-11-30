@@ -200,7 +200,7 @@ final class NewsAdminEditorDefinitionFactoryTest extends TestCase
             $this->fieldNames($editor->tabs()[2]->blocks()),
         );
         self::assertSame(
-            ['page_title', 'meta_description', 'url_segment'],
+            ['page_title', 'meta_description', 'keywords', 'url_segment'],
             $this->fieldNames($editor->tabs()[1]->blocks()),
         );
 
@@ -402,7 +402,7 @@ final class NewsAdminEditorDefinitionFactoryTest extends TestCase
         self::assertInstanceOf(SectionBlock::class, $seoSection);
         $seoFields = $seoSection->blocks()[0];
         self::assertInstanceOf(FieldGroupBlock::class, $seoFields);
-        $urlField = $seoFields->columns()[2]->field();
+        $urlField = $seoFields->columns()[3]->field();
         self::assertInstanceOf(UrlSegmentField::class, $urlField);
 
         return $urlField;

@@ -93,28 +93,28 @@ final class PublishedNewsSqlParityTest extends TestCase
 
             $expectedFingerprints = [
                 'record' => [
-                    '5404b950d6e1d97e7c765c9a75c971a754ca71780133d067276f75239c2ae3c8',
+                    '4b57f663adb4ca7e63937f66e7543fff1700b4188cc82e6463c7d77020c32c1e',
                     'fb6dd66954fca888f92eb8012df9d372b752e860432db1a023abff7713b5f58d',
                     'b8e18085727b07c17bf894d82f7b5acac0200c5f01effdcd8294cde9f2ea44f0',
                 ],
                 'collection' => [
                     'a545063f3c4506829f918d73a2315f0c6623f8f3ab999fe0d2a3d5298ccf2da9',
-                    '9aba8272ab04865cbd35fce138eac1e6b00cdb30385504ea932133816b22967e',
+                    '36b1f0fac067a07836dbb09398fbc8209c7749b19e6163d2ed41c79fd55ad635',
                     'fb6dd66954fca888f92eb8012df9d372b752e860432db1a023abff7713b5f58d',
                     'b8e18085727b07c17bf894d82f7b5acac0200c5f01effdcd8294cde9f2ea44f0',
                 ],
                 'latest' => [
-                    '40ae81461787635a40f8733f091bcda99c54f995c28a0100cca813b0b1f9e78c',
+                    'a9ec6a47d5659448be253187e2f183165f03acf4071e36157ccd725193153830',
                     'fb6dd66954fca888f92eb8012df9d372b752e860432db1a023abff7713b5f58d',
                     'b8e18085727b07c17bf894d82f7b5acac0200c5f01effdcd8294cde9f2ea44f0',
                 ],
                 'others' => [
-                    'edf8888062a0f8e50c75a4598a0aff3fda419a3b36feedf183a601c421ad03b5',
+                    '64a1ed3adcde58f3e3a89a6b5152586889e1d95fe9c7dcf437149462c6aff8ae',
                     'fb6dd66954fca888f92eb8012df9d372b752e860432db1a023abff7713b5f58d',
                     'b8e18085727b07c17bf894d82f7b5acac0200c5f01effdcd8294cde9f2ea44f0',
                 ],
                 'recommended' => [
-                    'bc0ed9f450692e8bb5dcd297548ae77d0f224280f35b7cb821a7004cda9678ae',
+                    'ef3729c88f446eefa1747b040454a2183242b7be9414c9ccc69cae43fc7d3d71',
                     'fb6dd66954fca888f92eb8012df9d372b752e860432db1a023abff7713b5f58d',
                     'b8e18085727b07c17bf894d82f7b5acac0200c5f01effdcd8294cde9f2ea44f0',
                 ],
@@ -128,6 +128,12 @@ final class PublishedNewsSqlParityTest extends TestCase
             );
 
             self::assertSame($expectedFingerprints, $actualFingerprints);
+            foreach (['record' => 0, 'collection' => 1, 'latest' => 0, 'others' => 0, 'recommended' => 0] as $operation => $queryIndex) {
+                self::assertStringContainsString(
+                    '`translation`.`keywords`',
+                    $queriesByOperation[$operation][$queryIndex]['sql'],
+                );
+            }
             self::assertCount(3, $queriesByOperation['record']);
             self::assertCount(4, $queriesByOperation['collection']);
             self::assertCount(3, $queriesByOperation['latest']);
