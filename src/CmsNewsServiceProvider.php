@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Lemonade\Cms\News;
 
 use Lemonade\Admin\Cms\Content\CmsContentAdminProvider;
-use Lemonade\Cms\Content\CmsContentDefinition;
+use Lemonade\Admin\Cms\Content\CmsContentModuleRegistration;
 use Lemonade\Cms\News\Editor\NewsEditor;
 use Lemonade\Cms\News\Public\PublishedNewsReadModel;
 use Lemonade\Framework\Container\ContainerBuilderInterface;
@@ -28,7 +28,10 @@ use Lemonade\Framework\Core\ServiceProviderInterface;
  */
 final readonly class CmsNewsServiceProvider implements ServiceProviderInterface, BootableServiceProviderInterface
 {
-    private CmsNewsServiceFactory $services;
+    /**
+     * @var CmsContentModuleRegistration<NewsData>
+     */
+    private CmsContentModuleRegistration $content;
 
     private CmsContentAdminProvider $admin;
 
@@ -37,8 +40,14 @@ final readonly class CmsNewsServiceProvider implements ServiceProviderInterface,
      */
     public function __construct()
     {
-        $this->services = new CmsNewsServiceFactory();
-        $this->admin = $this->services->makeAdminProvider();
+        $this->content = new CmsContentModuleRegistration(
+            definitionService: 'cms.news.definition',
+            contentModelService: 'cms.news.content_model',
+            lifecycleService: 'cms.news.lifecycle',
+            dataClass: NewsData::class,
+            definitionFactory: CmsNewsServiceFactory::makeContentDefinition(...),
+        );
+        $this->admin = CmsNewsServiceFactory::makeAdminProvider();
     }
 
     /**
@@ -47,20 +56,10 @@ final readonly class CmsNewsServiceProvider implements ServiceProviderInterface,
     public function register(ContainerBuilderInterface $container): void
     {
         $container->scoped(PublishedNewsReadModel::class, PublishedNewsReadModel::class);
-        $container->scoped('cms.news.definition', $this->services->makeContentDefinition(...));
-        $container->scoped('cms.news.content_model', $this->services->makeContentModel(...));
-        $container->scoped('cms.news.lifecycle', $this->services->makeLifecycle(...));
-        $container->scoped(NewsEditor::class, $this->services->makeEditor(...));
+        $this->content->registerScoped($container);
+        $container->scoped(NewsEditor::class, CmsNewsServiceFactory::makeEditor(...));
 
         $this->admin->register($container);
-    }
-
-    /**
-     * Returns the News table and domain mapping definition
-     */
-    public static function contentDefinition(): CmsContentDefinition
-    {
-        return (new CmsNewsServiceFactory())->makeContentDefinition();
     }
 
     /**
@@ -69,13 +68,5 @@ final readonly class CmsNewsServiceProvider implements ServiceProviderInterface,
     public function boot(ContainerInterface $container): void
     {
         $this->admin->boot($container);
-    }
-
-    /**
-     * Creates the shared CMS Admin provider for News
-     */
-    public static function adminProvider(): CmsContentAdminProvider
-    {
-        return (new CmsNewsServiceFactory())->makeAdminProvider();
     }
 }

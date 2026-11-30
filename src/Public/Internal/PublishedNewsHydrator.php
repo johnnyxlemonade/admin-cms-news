@@ -16,6 +16,12 @@ namespace Lemonade\Cms\News\Public\Internal;
 
 use Lemonade\Admin\File\FileMetadata;
 use Lemonade\Admin\File\FileReadModel;
+use Lemonade\Admin\File\PublishedMedia;
+use Lemonade\Cms\Content\PublishedEditorialContent;
+use Lemonade\Cms\Content\PublishedIdentity;
+use Lemonade\Cms\Content\PublishedPresentation;
+use Lemonade\Cms\Content\PublishedPublication;
+use Lemonade\Cms\Content\PublishedSeo;
 use Lemonade\Cms\News\ModuleManifest;
 use Lemonade\Cms\News\Public\PublishedNews;
 use Lemonade\Cms\Routing\Cms\PublicCmsUrlBuilder;
@@ -121,19 +127,28 @@ final readonly class PublishedNewsHydrator
         array $tags,
         array $media,
     ): PublishedNews {
-        return new PublishedNews(
+        $identity = new PublishedIdentity(
             id: $row->getId(),
             locale: $row->getLocale(),
+            publicUrl: $this->urls->build($locale, $row->getLocale(), $row->getCanonicalPath()),
+        );
+        $content = new PublishedEditorialContent(
             title: $row->getTitle(),
             summary: $row->getSummary(),
             content: $row->getContent(),
-            pageTitle: $row->getPageTitle(),
-            metaDescription: $row->getMetaDescription(),
-            publishedAt: $row->getPublishedAt(),
-            updatedAt: $row->getUpdatedAt(),
-            publicUrl: $this->urls->build($locale, $row->getLocale(), $row->getCanonicalPath()),
             authorName: $row->getAuthorName(),
             tags: $tags,
+        );
+        $seo = new PublishedSeo(
+            pageTitle: $row->getPageTitle(),
+            metaDescription: $row->getMetaDescription(),
+            keywords: null,
+        );
+        $publication = new PublishedPublication(
+            publishedAt: $row->getPublishedAt(),
+            updatedAt: $row->getUpdatedAt(),
+        );
+        $presentation = new PublishedPresentation(
             recommended: $row->isRecommended(),
             showAuthor: $row->isAuthorShown(),
             sharingEnabled: $row->isSharingEnabled(),
@@ -141,9 +156,20 @@ final readonly class PublishedNewsHydrator
             showThumbnail: $row->isThumbnailShown(),
             showReadingTime: $row->isReadingTimeShown(),
             showTags: $row->areTagsShown(),
+        );
+        $publishedMedia = new PublishedMedia(
             thumbnail: $media['thumbnail'][0] ?? null,
             gallery: $media['gallery'] ?? [],
             attachments: $media['attachment'] ?? [],
+        );
+
+        return new PublishedNews(
+            identity: $identity,
+            content: $content,
+            seo: $seo,
+            publication: $publication,
+            presentation: $presentation,
+            media: $publishedMedia,
         );
     }
 

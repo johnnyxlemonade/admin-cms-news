@@ -81,15 +81,26 @@ final class PublishedNewsReadModelTest extends TestCase
 
         self::assertNotNull($article);
         self::assertInstanceOf(PublishedMediaInterface::class, $article);
+        self::assertSame(1, $article->getId());
+        self::assertSame('cs', $article->getLocale());
         self::assertSame('/first', $article->getPublicUrl());
         self::assertSame('First', $article->getTitle());
         self::assertSame('Lead', $article->getSummary());
         self::assertSame('<p>Body</p>', $article->getContent());
         self::assertSame('SEO title', $article->getPageTitle());
         self::assertSame('SEO description', $article->getMetaDescription());
+        self::assertNull($article->getKeywords());
+        self::assertSame('2020-02-01 00:00:00', $article->getPublishedAt()->format('Y-m-d H:i:s'));
+        self::assertSame('2025-01-03 00:00:00', $article->getUpdatedAt()->format('Y-m-d H:i:s'));
         self::assertSame('Author 1', $article->getAuthorName());
         self::assertSame(['City', 'Community'], $article->getTags());
         self::assertTrue($article->isRecommended());
+        self::assertTrue($article->isAuthorShown());
+        self::assertTrue($article->isSharingEnabled());
+        self::assertTrue($article->isPublishedAtShown());
+        self::assertTrue($article->isThumbnailShown());
+        self::assertTrue($article->isReadingTimeShown());
+        self::assertTrue($article->isTagsShown());
         self::assertSame(10, $article->getThumbnail()?->id());
         self::assertSame([21, 20], array_map(static fn($file): int => $file->id(), $article->getGallery()));
         self::assertSame([31, 30], array_map(static fn($file): int => $file->id(), $article->getAttachments()));
@@ -97,6 +108,33 @@ final class PublishedNewsReadModelTest extends TestCase
             '/en/first',
             $reader->record(1, PublicLocaleResolution::route('cs', 'en', 'first'))?->getPublicUrl(),
         );
+    }
+
+    public function testPresentationHidesConditionalEditorialContentAndThumbnail(): void
+    {
+        $this->addLanguage('cs', enabled: true, default: true, order: 1);
+        $this->addRoot(
+            1,
+            authorName: 'Hidden author',
+            showAuthor: false,
+            showThumbnail: false,
+            showTags: false,
+        );
+        $this->addTranslation(1, 'cs', CmsPublicationState::Published, 'First', '2020-02-01 00:00:00');
+        $this->addRoute(1, 'cs', 'first');
+        $this->addTag($this->translationId(1, 'cs'), 'Hidden tag', order: 1);
+        $this->addFile(10, 1, 'thumbnail', 'image', order: 0, assetId: 'asset-10', version: 'v1');
+        $reader = $this->getEnvironment()->createReader();
+
+        $article = $reader->record(1, PublicLocaleResolution::route('cs', 'cs', 'first'));
+
+        self::assertNotNull($article);
+        self::assertFalse($article->isAuthorShown());
+        self::assertFalse($article->isThumbnailShown());
+        self::assertFalse($article->isTagsShown());
+        self::assertNull($article->getAuthorName());
+        self::assertSame([], $article->getTags());
+        self::assertNull($article->getThumbnail());
     }
 
     public function testPublicSelectionAppliesEveryPublicationScopeCondition(): void
@@ -394,6 +432,9 @@ final class PublishedNewsReadModelTest extends TestCase
         ?string $authorName = null,
         bool $recommended = false,
         ?string $deletedAt = null,
+        bool $showAuthor = true,
+        bool $showThumbnail = true,
+        bool $showTags = true,
     ): void {
         $this->getEnvironment()->getDatabase()->statement(
             'INSERT INTO cms_news_article (id,author_name,recommended,show_author,show_thumbnail,show_tags,created_at,updated_at,deleted_at) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -401,9 +442,9 @@ final class PublishedNewsReadModelTest extends TestCase
                 $articleId,
                 $authorName,
                 $recommended ? 1 : 0,
-                1,
-                1,
-                1,
+                $showAuthor ? 1 : 0,
+                $showThumbnail ? 1 : 0,
+                $showTags ? 1 : 0,
                 '2025-01-01 00:00:00',
                 '2025-01-02 00:00:00',
                 $deletedAt,

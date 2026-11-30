@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace Lemonade\Cms\News\Tests\Unit\Actions;
 
 use Lemonade\Admin\Action\ModuleActionRegistry;
-use Lemonade\Cms\News\CmsNewsServiceProvider;
+use Lemonade\Cms\News\CmsNewsServiceFactory;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,7 +29,7 @@ final class NewsActionRegistrarTest extends TestCase
     public function testRegistersIndependentUrlChangeAction(): void
     {
         $actions = new ModuleActionRegistry();
-        CmsNewsServiceProvider::adminProvider()->registerActions($actions);
+        CmsNewsServiceFactory::makeAdminProvider()->registerActions($actions);
 
         self::assertTrue($actions->has('cms.news', 'change-url'));
         self::assertSame(

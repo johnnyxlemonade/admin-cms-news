@@ -50,6 +50,7 @@ use Lemonade\Admin\Presentation\AdminFileUsageRegistry;
 use Lemonade\Admin\Routing\AdminRoutingConfiguration;
 use Lemonade\Cms\Content\CmsContentLifecycle;
 use Lemonade\Cms\Content\CmsContentReadModel;
+use Lemonade\Cms\News\CmsNewsServiceFactory;
 use Lemonade\Cms\News\CmsNewsServiceProvider;
 use Lemonade\Cms\News\DataGrid\NewsDataGrid;
 use Lemonade\Cms\News\Editor\NewsEditor;
@@ -208,7 +209,7 @@ final readonly class NewsIntegrationEnvironment
         $provider->register($container);
         $editors->register(ModuleManifest::CODE, \Lemonade\Cms\News\Editor\NewsEditor::class);
         $pages->registerEditor(ModuleManifest::CODE, NewsModulePageProvider::class);
-        CmsNewsServiceProvider::adminProvider()->registerActions($actions);
+        CmsNewsServiceFactory::makeAdminProvider()->registerActions($actions);
         $grids->register(ModuleManifest::CODE, NewsDataGrid::class);
         $container->instance(
             ModuleActionPresentationFactory::class,

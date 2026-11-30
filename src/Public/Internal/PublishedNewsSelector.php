@@ -17,7 +17,7 @@ namespace Lemonade\Cms\News\Public\Internal;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Lemonade\Cms\Content\PublishedContentScope;
-use Lemonade\Cms\News\CmsNewsServiceProvider;
+use Lemonade\Cms\News\CmsNewsServiceFactory;
 use Lemonade\Cms\News\ModuleManifest;
 use Lemonade\Cms\News\Public\PublishedNews;
 use Lemonade\Cms\News\Public\PublishedNewsCollection;
@@ -234,7 +234,7 @@ final readonly class PublishedNewsSelector
     {
         return PublishedContentScope::query(
             $this->database,
-            CmsNewsServiceProvider::contentDefinition(),
+            CmsNewsServiceFactory::makeContentDefinition(),
             $language,
         );
     }

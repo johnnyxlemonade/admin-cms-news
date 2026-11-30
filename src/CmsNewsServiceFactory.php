@@ -15,33 +15,26 @@ declare(strict_types=1);
 namespace Lemonade\Cms\News;
 
 use Lemonade\Admin\Authorization\AuthorizationService;
-use Lemonade\Admin\Cms\Content\CmsAdminRuntime;
 use Lemonade\Admin\Cms\Content\CmsContentAdminProvider;
 use Lemonade\Admin\Identity\LocalActorGuard;
 use Lemonade\Admin\Localization\LanguageRegistry;
 use Lemonade\Admin\Module\AdminModuleRouteResolver;
 use Lemonade\Cms\Content\CmsContentDefinition;
-use Lemonade\Cms\Content\CmsContentLifecycle;
-use Lemonade\Cms\Content\CmsDomainMapping;
-use Lemonade\Cms\Content\Models\CmsContentModel;
 use Lemonade\Cms\News\DataGrid\NewsDataGrid;
 use Lemonade\Cms\News\Editor\NewsEditor;
 use Lemonade\Cms\News\Editor\NewsEditorValidationSchema;
-use Lemonade\Cms\Routing\Cms\CmsRouteReservationService;
 use Lemonade\Framework\Container\ContainerInterface;
-use Lemonade\Framework\Database\Database;
 use Lemonade\Framework\Localization\TranslatorInterface;
 use Lemonade\Framework\Routing\UrlGenerator;
-use Lemonade\Framework\Support\Slug\Slugger;
 
 /**
- * Constructs News persistence, lifecycle, editor and shared Admin composition
+ * Constructs the News definition, editor and Admin composition
  *
  * @internal
  */
 final readonly class CmsNewsServiceFactory
 {
-    public function makeContentDefinition(): CmsContentDefinition
+    public static function makeContentDefinition(): CmsContentDefinition
     {
         return new CmsContentDefinition(
             moduleCode: ModuleManifest::CODE,
@@ -56,30 +49,7 @@ final readonly class CmsNewsServiceFactory
         );
     }
 
-    public function makeContentModel(ContainerInterface $container): CmsContentModel
-    {
-        return new CmsContentModel(
-            $container->get(Database::class),
-            $container->get('cms.news.definition'),
-        );
-    }
-
-    /**
-     * @return CmsContentLifecycle<NewsData>
-     */
-    public function makeLifecycle(ContainerInterface $container): CmsContentLifecycle
-    {
-        return new CmsContentLifecycle(
-            $container->get('cms.news.definition'),
-            $container->get('cms.news.content_model'),
-            new CmsDomainMapping(NewsData::class),
-            $container->get(CmsRouteReservationService::class),
-            $container->get(Slugger::class),
-            $container->get(CmsAdminRuntime::class),
-        );
-    }
-
-    public function makeEditor(ContainerInterface $container): NewsEditor
+    public static function makeEditor(ContainerInterface $container): NewsEditor
     {
         return new NewsEditor(
             $container->get('cms.news.read'),
@@ -94,7 +64,7 @@ final readonly class CmsNewsServiceFactory
         );
     }
 
-    public function makeAdminProvider(): CmsContentAdminProvider
+    public static function makeAdminProvider(): CmsContentAdminProvider
     {
         return new CmsContentAdminProvider(
             moduleCode: ModuleManifest::CODE,

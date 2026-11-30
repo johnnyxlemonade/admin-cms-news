@@ -31,7 +31,7 @@ use Lemonade\Admin\Presentation\AdminThumbnailComponent;
 use Lemonade\Admin\Presentation\Models\AdminFileModel;
 use Lemonade\Cms\CmsPublicationState;
 use Lemonade\Cms\Content\CmsContentReadModel;
-use Lemonade\Cms\News\CmsNewsServiceProvider;
+use Lemonade\Cms\News\CmsNewsServiceFactory;
 use Lemonade\Cms\News\DataGrid\NewsDataGrid;
 use Lemonade\Cms\News\ModuleManifest;
 use Lemonade\Framework\Cache\CacheManager;
@@ -172,7 +172,7 @@ final class NewsDataGridTest extends TestCase
             },
         );
 
-        (new CmsContentDataGrid(new Database(self::createStub(ConnectionInterface::class), $driver), CmsNewsServiceProvider::contentDefinition()))->listForDataGrid($this->query('cs'), 'cs', 42);
+        (new CmsContentDataGrid(new Database(self::createStub(ConnectionInterface::class), $driver), CmsNewsServiceFactory::makeContentDefinition()))->listForDataGrid($this->query('cs'), 'cs', 42);
 
         self::assertCount(2, $queries);
         self::assertStringContainsString('a.owner_id = ?', $queries[0]);
@@ -264,7 +264,7 @@ final class NewsDataGridTest extends TestCase
         );
         $urls = new UrlGenerator($router);
         $actions = new ModuleActionRegistry();
-        CmsNewsServiceProvider::adminProvider()->registerActions($actions);
+        CmsNewsServiceFactory::makeAdminProvider()->registerActions($actions);
         $actionPresentation = new ModuleActionPresentationFactory(
             $actions,
             $routes,
@@ -283,7 +283,7 @@ final class NewsDataGridTest extends TestCase
         );
 
         return new NewsDataGrid(
-            new CmsContentReadModel(new Database(self::createStub(ConnectionInterface::class), $driver), CmsNewsServiceProvider::contentDefinition()),
+            new CmsContentReadModel(new Database(self::createStub(ConnectionInterface::class), $driver), CmsNewsServiceFactory::makeContentDefinition()),
             $authorization,
             $translator,
             $actionPresentation,
@@ -292,7 +292,7 @@ final class NewsDataGridTest extends TestCase
             new AdminFileModel($driver, new FileReadModel($driver)),
             new AdminThumbnailComponent(new ImageUrlGenerator($urls, $variants)),
             $languages,
-            new CmsContentDataGrid($database, CmsNewsServiceProvider::contentDefinition()),
+            new CmsContentDataGrid($database, CmsNewsServiceFactory::makeContentDefinition()),
         );
     }
 

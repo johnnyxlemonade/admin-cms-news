@@ -16,43 +16,26 @@ namespace Lemonade\Cms\News\Public;
 
 use DateTimeImmutable;
 use Lemonade\Admin\File\FileMetadata;
+use Lemonade\Admin\File\PublishedMedia;
 use Lemonade\Admin\File\PublishedMediaInterface;
+use Lemonade\Cms\Content\PublishedEditorialContent;
+use Lemonade\Cms\Content\PublishedIdentity;
+use Lemonade\Cms\Content\PublishedPresentation;
+use Lemonade\Cms\Content\PublishedPublication;
+use Lemonade\Cms\Content\PublishedSeo;
 
 /**
  * Represents one publicly visible News translation with its system media
  */
 final readonly class PublishedNews implements PublishedMediaInterface
 {
-    /**
-     * Creates a complete published News projection
-     *
-     * @param list<string> $tags
-     * @param list<FileMetadata> $gallery
-     * @param list<FileMetadata> $attachments
-     */
     public function __construct(
-        private int $id,
-        private string $locale,
-        private string $title,
-        private ?string $summary,
-        private ?string $content,
-        private ?string $pageTitle,
-        private ?string $metaDescription,
-        private DateTimeImmutable $publishedAt,
-        private DateTimeImmutable $updatedAt,
-        private string $publicUrl,
-        private ?string $authorName,
-        private array $tags,
-        private bool $recommended,
-        private bool $showAuthor,
-        private bool $sharingEnabled,
-        private bool $showPublishedAt,
-        private bool $showThumbnail,
-        private bool $showReadingTime,
-        private bool $showTags,
-        private ?FileMetadata $thumbnail,
-        private array $gallery,
-        private array $attachments,
+        private PublishedIdentity $identity,
+        private PublishedEditorialContent $content,
+        private PublishedSeo $seo,
+        private PublishedPublication $publication,
+        private PublishedPresentation $presentation,
+        private PublishedMedia $media,
     ) {}
 
     /**
@@ -60,7 +43,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getId(): int
     {
-        return $this->id;
+        return $this->identity->getId();
     }
 
     /**
@@ -68,7 +51,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getLocale(): string
     {
-        return $this->locale;
+        return $this->identity->getLocale();
     }
 
     /**
@@ -76,7 +59,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getTitle(): string
     {
-        return $this->title;
+        return $this->content->getTitle();
     }
 
     /**
@@ -84,7 +67,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getSummary(): ?string
     {
-        return $this->summary;
+        return $this->content->getSummary();
     }
 
     /**
@@ -92,7 +75,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getContent(): ?string
     {
-        return $this->content;
+        return $this->content->getContent();
     }
 
     /**
@@ -100,7 +83,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getPageTitle(): ?string
     {
-        return $this->pageTitle;
+        return $this->seo->getPageTitle();
     }
 
     /**
@@ -108,7 +91,15 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getMetaDescription(): ?string
     {
-        return $this->metaDescription;
+        return $this->seo->getMetaDescription();
+    }
+
+    /**
+     * Returns the optional SEO keywords
+     */
+    public function getKeywords(): ?string
+    {
+        return $this->seo->getKeywords();
     }
 
     /**
@@ -116,7 +107,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getPublishedAt(): DateTimeImmutable
     {
-        return $this->publishedAt;
+        return $this->publication->getPublishedAt();
     }
 
     /**
@@ -124,7 +115,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getUpdatedAt(): DateTimeImmutable
     {
-        return $this->updatedAt;
+        return $this->publication->getUpdatedAt();
     }
 
     /**
@@ -132,7 +123,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getPublicUrl(): string
     {
-        return $this->publicUrl;
+        return $this->identity->getPublicUrl();
     }
 
     /**
@@ -140,7 +131,9 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getAuthorName(): ?string
     {
-        return $this->showAuthor ? $this->authorName : null;
+        return $this->presentation->isAuthorShown()
+            ? $this->content->getAuthorName()
+            : null;
     }
 
     /**
@@ -150,7 +143,9 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getTags(): array
     {
-        return $this->showTags ? $this->tags : [];
+        return $this->presentation->areTagsShown()
+            ? $this->content->getTags()
+            : [];
     }
 
     /**
@@ -158,7 +153,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function isRecommended(): bool
     {
-        return $this->recommended;
+        return $this->presentation->isRecommended();
     }
 
     /**
@@ -166,7 +161,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function isAuthorShown(): bool
     {
-        return $this->showAuthor;
+        return $this->presentation->isAuthorShown();
     }
 
     /**
@@ -174,7 +169,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function isSharingEnabled(): bool
     {
-        return $this->sharingEnabled;
+        return $this->presentation->isSharingEnabled();
     }
 
     /**
@@ -182,7 +177,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function isPublishedAtShown(): bool
     {
-        return $this->showPublishedAt;
+        return $this->presentation->isPublishedAtShown();
     }
 
     /**
@@ -190,7 +185,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function isThumbnailShown(): bool
     {
-        return $this->showThumbnail;
+        return $this->presentation->isThumbnailShown();
     }
 
     /**
@@ -198,7 +193,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function isReadingTimeShown(): bool
     {
-        return $this->showReadingTime;
+        return $this->presentation->isReadingTimeShown();
     }
 
     /**
@@ -206,7 +201,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function isTagsShown(): bool
     {
-        return $this->showTags;
+        return $this->presentation->areTagsShown();
     }
 
     /**
@@ -214,7 +209,9 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getThumbnail(): ?FileMetadata
     {
-        return $this->showThumbnail ? $this->thumbnail : null;
+        return $this->presentation->isThumbnailShown()
+            ? $this->media->getThumbnail()
+            : null;
     }
 
     /**
@@ -224,7 +221,7 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getGallery(): array
     {
-        return $this->gallery;
+        return $this->media->getGallery();
     }
 
     /**
@@ -234,6 +231,6 @@ final readonly class PublishedNews implements PublishedMediaInterface
      */
     public function getAttachments(): array
     {
-        return $this->attachments;
+        return $this->media->getAttachments();
     }
 }
