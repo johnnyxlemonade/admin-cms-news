@@ -56,6 +56,16 @@ final readonly class PublishedNewsReadModel
     }
 
     /**
+     * Returns canonical URLs of published translations in enabled language order
+     *
+     * @return array<string,string>
+     */
+    public function languageAlternatives(int $id, PublicLocaleResolution $locale): array
+    {
+        return $this->selector->languageAlternatives($id, $locale);
+    }
+
+    /**
      * Returns a page of visible News filtered by localized tag and recommendation
      *
      * @param array{from?:string,to?:string} $publishedAt Publication date bounds

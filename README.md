@@ -5,29 +5,13 @@
 [![PHPStan](https://img.shields.io/github/actions/workflow/status/johnnyxlemonade/admin-cms-news/phpstan.yml?branch=main&label=PHPStan&logo=php&logoColor=white&labelColor=5b4baf)](https://github.com/johnnyxlemonade/admin-cms-news/actions/workflows/phpstan.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green.svg)](LICENSE)
 
-## Introduction
-
-Localized News management for Lemonade Admin. The package owns the News aggregate,
-Admin integration and publication-scoped read API. The host application owns public
-routing, controllers and rendering.
-
-## Features
-
-- Localized title, summary, rich content, SEO metadata and tags.
-- Per-locale drafts, publication time and canonical CMS routes.
-- Recommendation and shared display settings.
-- Ownership, own/global permissions, audit and soft deletion.
-- Thumbnail, gallery, attachments and rich-text uploads through Admin Platform.
-- Public record, collection, recent, recommended and sitemap projections.
-- Search, tag and recommendation filters, publication ranges, sorting and pagination.
-- Czech and English Admin interface.
+Manage localized news in Lemonade Admin, including publication dates,
+recommendations, SEO, tags and media. The host renders public articles and lists.
 
 ## Requirements
 
 - PHP 8.3 or newer, tested on PHP 8.3–8.6.
-- `johnnyxlemonade/framework:dev-main`.
-- `johnnyxlemonade/admin-platform:dev-main`.
-- `johnnyxlemonade/cms-core:dev-main`.
+- Lemonade Framework, Admin Platform and CMS Core (`dev-main`).
 
 ## Installation
 
@@ -35,20 +19,14 @@ routing, controllers and rendering.
 composer require johnnyxlemonade/admin-cms-news:dev-main
 ```
 
-Composer metadata registers the `cms.news` module automatically. Run the host's
-migrations, permission sync and Admin asset publication before use. Permission sync
-creates the News permissions but does not grant them to roles.
+Composer discovers the module automatically. Run the host's migrations,
+permission sync and Admin asset publication, then grant the module permissions
+to the appropriate roles. Open `<admin-base>/cms/news` to manage news.
 
-## Usage
+## Public news
 
-Open `<admin-base>/cms/news` to create localized articles, reserve canonical URLs,
-publish translations and manage media. Published translations have a title and an
-active canonical route. The package does not register public frontend routes or views.
-
-## Public News
-
-Inject [PublishedNewsReadModel](src/Public/PublishedNewsReadModel.php) and pass the
-`PublicLocaleResolution` produced by CMS routing.
+Inject [PublishedNewsReadModel](src/Public/PublishedNewsReadModel.php) and pass
+the `PublicLocaleResolution` from CMS routing.
 
 ```php
 $article = $news->record($articleId, $locale);
@@ -73,38 +51,23 @@ foreach ($page->getItems() as $item) {
 $pagination = $page->getPagination('/news', query: ['tag' => $tag]);
 ```
 
-Reads enforce module availability, locale, publication time, soft deletion and
-canonical-route visibility. `record()` returns `null` when the article is unavailable;
-collections return empty results when nothing matches.
-
-| Method | Use |
-| --- | --- |
-| `record()` / `collection()` | One article or a filtered page |
-| `latest()` / `recommended()` | Recent public articles without pagination count |
-| `others()` | Recent articles excluding the current article |
-| `sitemapEntries()` | Canonical URLs and update times for the host sitemap |
-| `isPublicInAnyLocale()` | Public file-access checks across enabled locales |
-
-[PublishedNews](src/Public/PublishedNews.php) exposes localized content, SEO, display
-settings, tags and ordered media through typed getters. The host chooses its public
-page layout and renders sitemap entries through the framework's existing sitemap
-provider mechanism.
+Reads return active articles with a published translation in an enabled locale
+once its publication time is reached and its canonical route is active.
+Use `latest()`, `recommended()` or `others()`
+for short lists and `languageAlternatives()` for localized canonical URLs.
+`sitemapEntries()` supplies URLs and update times for the host's sitemap.
+`isPublicInAnyLocale()` checks whether a file's article owner is public.
 
 ## Development
 
-From the package root:
-
 ```bash
 composer install
-composer test
-composer stan
-composer cs:check
 composer qa
 ```
 
-Database integration tests use an explicitly selected `cms_news_test_*` database and
-are intentionally separate from the default PHPUnit suite.
+Database integration tests run separately against a dedicated
+`cms_news_test_*` database.
 
 ## License
 
-Lemonade CMS News is licensed under the [Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE)

@@ -18,6 +18,7 @@ use DateTimeImmutable;
 use Lemonade\Admin\File\FileMetadata;
 use Lemonade\Admin\File\PublishedMedia;
 use Lemonade\Admin\File\PublishedMediaInterface;
+use Lemonade\Cms\Content\PublishedContentInterface;
 use Lemonade\Cms\Content\PublishedEditorialContent;
 use Lemonade\Cms\Content\PublishedIdentity;
 use Lemonade\Cms\Content\PublishedPresentation;
@@ -27,7 +28,7 @@ use Lemonade\Cms\Content\PublishedSeo;
 /**
  * Represents one publicly visible News translation with its system media
  */
-final readonly class PublishedNews implements PublishedMediaInterface
+final readonly class PublishedNews implements PublishedContentInterface, PublishedMediaInterface
 {
     public function __construct(
         private PublishedIdentity $identity,
@@ -154,6 +155,11 @@ final readonly class PublishedNews implements PublishedMediaInterface
     public function isRecommended(): bool
     {
         return $this->presentation->isRecommended();
+    }
+
+    public function getPresentation(): PublishedPresentation
+    {
+        return $this->presentation;
     }
 
     /**

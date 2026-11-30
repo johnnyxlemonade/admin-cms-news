@@ -145,6 +145,24 @@ final readonly class PublishedNewsSelector
         }
     }
 
+    /**
+     * @return array<string,string>
+     */
+    public function languageAlternatives(int $id, PublicLocaleResolution $locale): array
+    {
+        if ($this->visibleLocale($locale) === null) {
+            return [];
+        }
+
+        return PublishedContentScope::languageAlternatives(
+            $this->database,
+            CmsNewsServiceFactory::makeContentDefinition(),
+            $id,
+            $locale,
+            $this->urls,
+        );
+    }
+
     public function isPublicInAnyLocale(int $id): bool
     {
         if (!$this->modules->isDiscoveredInstalledAndEnabled(ModuleManifest::CODE)) {
