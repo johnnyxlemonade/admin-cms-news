@@ -11,12 +11,12 @@ recommendations, SEO, tags and media. The host renders public articles and lists
 ## Requirements
 
 - PHP 8.3 or newer, tested on PHP 8.3–8.6.
-- Lemonade Framework, Admin Platform and CMS Core (`dev-main`).
+- Lemonade Framework, Admin Platform and CMS Core `^1.0`.
 
 ## Installation
 
 ```bash
-composer require johnnyxlemonade/admin-cms-news:dev-main
+composer require johnnyxlemonade/admin-cms-news:^1.0
 ```
 
 Composer discovers the module automatically. Run the host's migrations,
