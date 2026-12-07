@@ -89,7 +89,11 @@ final class NewsDataGridTest extends TestCase
 
         self::assertSame('admin.status.draft', $this->cellValue($rows[0], 'state'));
         self::assertSame('admin.status.published', $this->cellValue($rows[1], 'state'));
-        self::assertSame('20. 10. 2026 10:00', $rows[1]['cells']['publishedAt']);
+        self::assertSame([[
+            'type' => 'datetime',
+            'value' => '2026-10-20 10:00:00',
+            'displayValue' => '20. 10. 2026 10:00',
+        ]], $rows[1]['cells']['publishedAt']);
     }
 
     /**
