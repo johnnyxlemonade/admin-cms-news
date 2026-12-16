@@ -1,6 +1,6 @@
 {
   "name": "johnnyxlemonade/admin-cms-news",
-  "description": "Reusable localized CMS news module for Lemonade Admin.",
+  "description": "Localized news management with publication, SEO, tags and media for Lemonade CMS.",
   "type": "library",
   "license": "Apache-2.0",
   "authors": [
